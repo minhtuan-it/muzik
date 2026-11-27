@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Muzik</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Muzik">
+<meta name="theme-color" content="#000000" id="tc">
+<style>
+:root{--bg:#000;--card:#1c1c1e;--tx:#fff;--mu:#8e8e93;--ac:#22c55e;--ln:#2c2c2e}
+body.light{--bg:#f2f2f7;--card:#fff;--tx:#000;--mu:#6b6b70;--ln:#d8d8dc}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:16px -apple-system,system-ui,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+#app{height:100%;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+header{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--card);min-height:56px}
+header h1{margin:0;font-size:20px;color:var(--ac)}
+.ib{width:40px;height:40px;border-radius:50%;background:var(--ln);color:var(--ac);font-size:18px}
+main{flex:1;overflow:auto;padding:12px 14px 170px}
+.mu{color:var(--mu)}small{color:var(--mu)}
+.bar{display:flex;gap:8px;margin-bottom:10px}
+.big{flex:1;padding:12px;border-radius:22px;background:var(--card);color:var(--ac);font-weight:600;width:100%;margin:6px 0}
+.in{width:100%;padding:11px 14px;border-radius:14px;border:0;background:var(--card);color:var(--tx);margin:6px 0;font:inherit}
+select.in{width:auto;color:var(--ac)}
+.row{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--ln)}
+.row.pl .tt{color:var(--ac)}
+.cv{width:52px;height:52px;border-radius:12px;flex:none;display:grid;place-items:center;font-size:24px;color:#fff8}
+.tt{flex:1;min-width:0}.tt b{display:block;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tt small{display:block}
+.seg{display:flex;background:var(--card);border-radius:20px;padding:4px;margin-bottom:12px}
+.seg button{flex:1;padding:8px;border-radius:16px}.seg .on{background:var(--ac);color:#000;font-weight:600}
+nav{position:fixed;left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom));display:flex;background:var(--card);border-radius:30px;padding:6px;z-index:5;box-shadow:0 2px 14px #0006}
+nav button{flex:1;padding:6px 0;border-radius:24px;font-size:11px;color:var(--tx);display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button i{font-style:normal;font-size:20px}nav .on{background:var(--bg);color:var(--ac)}
+#mini{position:fixed;left:10px;right:10px;bottom:calc(84px + env(safe-area-inset-bottom));background:var(--card);border-radius:28px;padding:7px 12px;display:none;align-items:center;gap:10px;z-index:5;box-shadow:0 2px 14px #0006;overflow:hidden}
+#mini .cv{width:40px;height:40px;font-size:18px}
+#mini b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+#mp{position:absolute;left:0;bottom:0;height:2px;background:var(--ac);width:0}
+.pb{width:42px;height:42px;border-radius:50%;background:var(--ac);color:#000;font-size:18px}
+#np{position:fixed;inset:0;background:var(--bg);z-index:20;transform:translateY(100%);transition:.3s;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 8px) 16px calc(env(safe-area-inset-bottom) + 12px)}
+#np.show{transform:none}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.top b{color:var(--ac);font-size:18px}
+#pane{flex:1;min-height:0;border-radius:22px;background:var(--card);overflow:auto;padding:14px;text-align:center}
+#pane .art{height:100%;display:grid;place-items:center;font-size:90px;border-radius:14px;color:#fff6}
+.ll{padding:7px 0;font-size:19px;color:var(--mu);cursor:pointer}.ll.on{color:var(--tx);font-weight:700;font-size:22px}
+.meta{display:flex;justify-content:space-between;align-items:center;margin:14px 0 4px}.meta h2{margin:0;font-size:22px}
+input[type=range]{width:100%;accent-color:var(--ac)}
+.tm{display:flex;justify-content:space-between;font-size:13px;color:var(--mu)}
+.ctl{display:flex;justify-content:space-around;align-items:center;margin:8px 0;font-size:26px}
+.ctl .pb{width:72px;height:72px;font-size:30px}
+.tools{display:flex;justify-content:space-around;background:var(--card);border-radius:28px;padding:8px}
+.tools button{min-width:46px;height:46px;border-radius:23px;background:#22c55e22;font-size:18px;padding:0 8px}
+.tools .on{background:var(--ac);color:#000}
+#sh{position:fixed;inset:0;z-index:50;display:none}.bk{position:absolute;inset:0;background:#0009}
+.pn{position:absolute;left:0;right:0;bottom:0;max-height:85%;overflow:auto;background:var(--card);border-radius:22px 22px 0 0;padding:16px 16px calc(env(safe-area-inset-bottom) + 18px)}
+.pn h3{margin:0 0 10px}.pn .row{cursor:pointer}
+.eq{display:flex;justify-content:space-between;text-align:center;font-size:11px}
+.eq input{writing-mode:vertical-lr;direction:rtl;height:140px;width:26px}.eq span{display:block;height:14px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.chips button{padding:7px 13px;border-radius:16px;background:var(--bg)}
+.sw{display:flex;align-items:center;gap:8px;margin:8px 0}.sw input{width:auto}
+.dots{display:flex;gap:10px;margin:8px 0}.dots i{width:34px;height:34px;border-radius:50%}
+#toast{position:fixed;top:calc(env(safe-area-inset-top) + 66px);left:50%;transform:translateX(-50%);background:var(--ac);color:#000;padding:8px 16px;border-radius:18px;z-index:99;display:none;max-width:90%;text-align:center}
+.st{display:grid;grid-template-columns:1fr 1fr;gap:10px}.st div{background:var(--card);border-radius:16px;padding:14px}.st b{display:block;font-size:22px}
+</style></head><body>
+<div id="app">
+<header><button class="ib" id="back" onclick="det=null;render()" style="visibility:hidden">‹</button><h1 id="ttl">Tracks</h1><button class="ib" id="act" onclick="headAct()">＋</button></header>
+<main id="main"></main></div>
+<div id="mini" onclick="npo()"><div id="mp"></div><div class="cv" id="mc">♪</div><b id="mt"></b><button class="pb" id="mpl" onclick="event.stopPropagation();tg()">▶</button><button class="ib" style="background:none;color:var(--tx)" onclick="event.stopPropagation();nxt()">⏭</button></div>
+<nav>
+<button data-t="tracks" onclick="go('tracks')"><i>♪</i>Tracks</button>
+<button data-t="pl" onclick="go('pl')"><i>☰</i>Playlist</button>
+<button data-t="al" onclick="go('al')"><i>▣</i>Album</button>
+<button data-t="imp" onclick="go('imp')"><i>⬇</i>Import</button>
+<button data-t="set" onclick="go('set')"><i>⚙</i>Settings</button></nav>
+<div id="np">
+<div class="top"><button class="ib" onclick="npc()">⌄</button><b>Now Playing</b><button class="ib" onclick="fx()">🎛</button></div>
+<div id="pane"></div>
+<div class="meta"><div style="min-width:0"><h2 id="npt"></h2><div id="npa" class="mu"></div></div><button class="ib" id="npf" onclick="fav()">♡</button></div>
+<input type="range" id="sk" min="0" max="1000" value="0" oninput="seeking=1" onchange="seekTo(this.value)">
+<div class="tm"><span id="t1">0:00</span><span id="t2">0:00</span></div>
+<div class="ctl"><button onclick="au.currentTime-=15">⟲</button><button onclick="prv()">⏮</button><button class="pb" id="npp" onclick="tg()">▶</button><button onclick="nxt()">⏭</button><button onclick="au.currentTime+=15">⟳</button></div>
+<div class="tools"><button id="bl" onclick="loopc()">🔁</button><button id="bs" onclick="shuf()">🔀</button><button id="bly" onclick="pn('lyr')">💬</button><button id="bab" onclick="abc()">A-B</button><button id="bq" onclick="pn('que')">☰</button></div>
+</div>
+<div id="sh"></div><div id="toast"></div>
+<input type="file" id="fi" accept="audio/*,.mp3,.m4a,.flac,.wav,.ogg,.opus,.aac" multiple hidden onchange="addFiles(this.files);this.value=''">
+<input type="file" id="fd" webkitdirectory multiple hidden onchange="addFiles(this.files);this.value=''">
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const LS=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},SV=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=s=>{s=Math.max(0,s|0);const h=s/3600|0,m=s%3600/60|0;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s%60).padStart(2,'0')};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const FR=[31,62,125,250,500,1000,2000,4000,8000,16000],FL=['31','62','125','250','500','1K','2K','4K','8K','16K'];
+const PRE={Flat:[0,0,0,0,0,0,0,0,0,0],Bass:[8,7,5,2,0,0,0,0,0,0],Vocal:[-2,-2,0,2,4,4,3,1,0,-1],Treble:[0,0,0,0,0,1,3,5,7,8],Dance:[6,5,2,0,0,-2,0,3,4,4]};
+let T=[],cfg=Object.assign({theme:'dark',ac:'#22c55e',eq:Array(10).fill(0),pre:0,rev:0,stable:false,rate:1,pitch:true,loop:0,shuf:false},LS('cfg',{})),L=Object.assign({pl:[],al:[]},LS('lists',{}));
+let db,Q=[],qi=-1,cur=null,url=null,tab='tracks',sub='pl',sort='date',q='',det=null,A=null,B=null,ctx,filters=[],pre,wet,lyr=[],pane='art',li=-1,seeking=0,VLF=()=>[],LR=[];
+const au=new Audio();au.preload='auto';
+const byId=id=>T.find(t=>t.id===id);
+const R=(s,m,f)=>new Promise((ok,no)=>{const r=f(db.transaction(s,m).objectStore(s));r.onsuccess=()=>ok(r.result);r.onerror=no});
+const saveMeta=t=>R('meta','readwrite',s=>s.put(t)),saveL=()=>SV('lists',L);
+const hue=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))%360;return h};
+const cover=(t,c='cv')=>`<div class="${c}" style="background:linear-gradient(135deg,hsl(${hue(t.title)},45%,30%),hsl(${hue(t.title)+40},45%,14%))">♪</div>`;
+function toast(m){const e=$('#toast');e.textContent=m;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',2200)}
+function sheet(h){$('#sh').innerHTML='<div class="bk" onclick="closeSh()"></div><div class="pn">'+h+'</div>';$('#sh').style.display='block'}
+function closeSh(){$('#sh').style.display='none'}
+/* ---------- theme ---------- */
+function theme(){const l=cfg.theme==='light'||(cfg.theme==='auto'&&!matchMedia('(prefers-color-scheme:dark)').matches);document.body.classList.toggle('light',l);document.documentElement.style.setProperty('--ac',cfg.ac);$('#tc').content=l?'#f2f2f7':'#000';SV('cfg',cfg)}
+/* ---------- audio graph ---------- */
+function initAudio(){if(ctx||cfg.stable)return;ctx=new(window.AudioContext||window.webkitAudioContext)();const s=ctx.createMediaElementSource(au);pre=ctx.createGain();s.connect(pre);let n=pre;
+filters=FR.map(f=>{const b=ctx.createBiquadFilter();b.type='peaking';b.frequency.value=f;b.Q.value=1.1;n.connect(b);n=b;return b});
+const dry=ctx.createGain(),cv=ctx.createConvolver();wet=ctx.createGain();const len=ctx.sampleRate*2,buf=ctx.createBuffer(2,len,ctx.sampleRate);
+for(let c=0;c<2;c++){const d=buf.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3)}
+cv.buffer=buf;n.connect(dry);n.connect(cv);cv.connect(wet);dry.connect(ctx.destination);wet.connect(ctx.destination);applyFx()}
+function applyFx(){au.defaultPlaybackRate=cfg.rate;au.playbackRate=cfg.rate;au.preservesPitch=au.webkitPreservesPitch=cfg.pitch;
+if(ctx){pre.gain.value=Math.pow(10,cfg.pre/20);filters.forEach((f,i)=>f.gain.value=cfg.eq[i]);wet.gain.value=cfg.rev}SV('cfg',cfg)}
+/* ---------- playback ---------- */
+async function play(id,list){if(list)Q=list.slice();if(!Q.includes(id))Q=[id];qi=Q.indexOf(id);cur=byId(id);initAudio();ctx&&ctx.resume();
+const b=await R('blob','readonly',s=>s.get(id));if(!b)return toast('Không tìm thấy file');if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(b);au.src=url;applyFx();A=B=null;
+try{await au.play()}catch{}cur.plays=(cur.plays||0)+1;cur.last=Date.now();saveMeta(cur);loadLrc();media();ui()}
+function playIn(id){play(id,VLF())}
+function tg(){if(!cur){if(T.length)shufAll();return}initAudio();ctx&&ctx.resume();au.paused?au.play():au.pause()}
+function nxt(auto){if(!Q.length)return;let i;if(cfg.shuf&&Q.length>1){do i=Math.random()*Q.length|0;while(i===qi)}else{i=qi+1;if(i>=Q.length){if(cfg.loop===1||!auto)i=0;else{au.pause();return}}}play(Q[i])}
+function prv(){if(au.currentTime>3){au.currentTime=0;return}if(Q.length)play(Q[(qi-1+Q.length)%Q.length])}
+au.onended=()=>{if(cfg.loop===2){au.currentTime=0;au.play()}else nxt(true)};
+au.onplay=au.onpause=ui;
+function shufAll(){const l=VLF().length?VLF():T.map(t=>t.id);if(!l.length)return toast('Chưa có bài hát');cfg.shuf=true;SV('cfg',cfg);play(l[Math.random()*l.length|0],l)}
+function loopc(){cfg.loop=(cfg.loop+1)%3;SV('cfg',cfg);toast(['Không lặp','Lặp cả danh sách / album','Lặp 1 bài'][cfg.loop]);ui()}
+function shuf(){cfg.shuf=!cfg.shuf;SV('cfg',cfg);toast(cfg.shuf?'Phát ngẫu nhiên: Bật':'Phát ngẫu nhiên: Tắt');ui()}
+function seekTo(v){seeking=0;if(au.duration)au.currentTime=v/1000*au.duration}
+function abc(){if(!cur)return;if(A==null)A=au.currentTime;else if(B==null){B=au.currentTime;if(B<=A+.3)A=B=null;else au.currentTime=A}else A=B=null;ui()}
+setInterval(()=>{if(!cur)return;if(A!=null&&B!=null&&au.currentTime>=B)au.currentTime=A;uiTime()},100);
+function media(){if(!('mediaSession' in navigator)||!cur)return;try{const m=navigator.mediaSession;m.metadata=new MediaMetadata({title:cur.title,artist:cur.artist});m.setActionHandler('play',()=>au.play());m.setActionHandler('pause',()=>au.pause());m.setActionHandler('nexttrack',()=>nxt());m.setActionHandler('previoustrack',prv);m.setActionHandler('seekto',e=>au.currentTime=e.seekTime)}catch{}}
+/* ---------- lyrics ---------- */
+function parseLrc(t){const o=[];for(const l of(t||'').split('\n')){const m=[...l.matchAll(/\[(\d+):(\d+(?:\.\d+)?)\]/g)],x=l.replace(/\[[^\]]*\]/g,'').trim();m.forEach(a=>o.push({t:+a[1]*60+ +a[2],x}))}return o.sort((a,b)=>a.t-b.t)}
+function loadLrc(){lyr=parseLrc(cur.lrc);li=-1}
+function lyrSheet(id){const t=byId(id);sheet(`<h3>Lời bài hát</h3><input class="in" id="lt" value="${esc(t.title)}" placeholder="Tên bài"><input class="in" id="la" value="${esc(t.artist==='Unknown Artist'?'':t.artist)}" placeholder="Nghệ sĩ (tuỳ chọn)"><button class="big" onclick="lrcFind('${id}')">🔍 Tìm online (lrclib.net)</button><div id="lres"></div><textarea class="in" id="ltx" rows="5" placeholder="Hoặc dán lời / nội dung .lrc ở đây">${esc(t.lrc)}</textarea><button class="big" onclick="lrcSave('${id}',$('#ltx').value)">Lưu lời</button>`)}
+async function lrcFind(id){const r=$('#lres');r.innerHTML='<small>Đang tìm…</small>';try{const a=$('#la').value.trim(),u='https://lrclib.net/api/search?track_name='+encodeURIComponent($('#lt').value)+(a?'&artist_name='+encodeURIComponent(a):'');LR=await(await fetch(u)).json();
+r.innerHTML=LR.length?LR.slice(0,12).map((x,i)=>`<div class="row" onclick="lrcSave('${id}',(LR[${i}].syncedLyrics||LR[${i}].plainLyrics||''))"><div class="tt"><b>${esc(x.trackName)}</b><small>${esc(x.artistName)} · ${fmt(x.duration)} ${x.syncedLyrics?'· đồng bộ ✓':''}</small></div></div>`).join(''):'<small>Không tìm thấy. Thử đổi tên/nghệ sĩ.</small>'}catch{r.innerHTML='<small>Lỗi mạng hoặc server.</small>'}}
+function lrcSave(id,txt){const t=byId(id);t.lrc=txt||'';saveMeta(t);if(cur===t){loadLrc();rpane()}closeSh();toast('Đã lưu lời')}
+/* ---------- full player UI ---------- */
+function npo(){if(cur){$('#np').classList.add('show');rpane()}}function npc(){$('#np').classList.remove('show')}
+function pn(p){pane=pane===p?'art':p;rpane();ui()}
+function rpane(){const e=$('#pane');if(!cur)return;if(pane==='art')e.innerHTML=`<div class="art" style="background:linear-gradient(135deg,hsl(${hue(cur.title)},45%,30%),hsl(${hue(cur.title)+40},45%,14%))">♪</div>`;
+else if(pane==='lyr'){e.innerHTML=cur.lrc?(lyr.length?lyr.map(l=>`<div class="ll" onclick="au.currentTime=${l.t}">${esc(l.x)||'♪'}</div>`).join(''):`<div style="white-space:pre-wrap;text-align:left">${esc(cur.lrc)}</div>`):`<div style="padding-top:60px"><div style="font-size:40px">💬</div><p>Chưa có lời</p><button class="big" onclick="lyrSheet('${cur.id}')">🔍 Tìm / Thêm lời</button></div>`;if(cur.lrc)e.insertAdjacentHTML('beforeend',`<button class="big" onclick="lyrSheet('${cur.id}')">Sửa / tìm lại lời</button>`)}
+else e.innerHTML=`<h3 style="text-align:left;margin-top:0">Hàng đợi (${Q.length})</h3>`+Q.map((id,i)=>{const t=byId(id);return t?`<div class="row ${i===qi?'pl':''}" style="text-align:left" onclick="play('${id}')">${cover(t)}<div class="tt"><b>${esc(t.title)}</b><small>${esc(t.artist)}</small></div><button onclick="event.stopPropagation();Q.splice(${i},1);if(${i}<qi)qi--;rpane()">✕</button></div>`:''}).join('')}
+function ui(){const p=!au.paused;$('#mini').style.display=cur?'flex':'none';$('#mpl').textContent=$('#npp').textContent=p?'⏸':'▶';
+if(cur){$('#mt').textContent=cur.title;$('#mc').style.background=`hsl(${hue(cur.title)},45%,28%)`;$('#npt').textContent=cur.title;$('#npa').textContent=cur.artist;$('#npf').textContent=cur.fav?'♥':'♡';$('#npf').style.color=cur.fav?'#ef4444':''}
+$('#bl').textContent=cfg.loop===2?'🔂':'🔁';$('#bl').classList.toggle('on',cfg.loop>0);$('#bs').classList.toggle('on',cfg.shuf);$('#bly').classList.toggle('on',pane==='lyr');$('#bq').classList.toggle('on',pane==='que');
+$('#bab').textContent=A==null?'A-B':B==null?'A '+fmt(A):'A↔B';$('#bab').classList.toggle('on',A!=null);if(pane==='que'&&cur)rpane();
+if($('#lst'))$('#lst').innerHTML=rows()}
+function uiTime(){const d=au.duration||cur.dur||0,t=au.currentTime;if(!seeking)$('#sk').value=d?t/d*1000:0;$('#t1').textContent=fmt(t);$('#t2').textContent=fmt(d);$('#mp').style.width=(d?t/d*100:0)+'%';
+if(lyr.length&&pane==='lyr'){let i=-1;for(let k=0;k<lyr.length;k++)if(lyr[k].t<=t)i=k;if(i!==li){li=i;const a=$$('.ll');a.forEach((e,k)=>e.classList.toggle('on',k===i));a[i]&&a[i].scrollIntoView({block:'center',behavior:'smooth'})}}}
+function fav(){cur.fav=!cur.fav;saveMeta(cur);ui()}
+/* ---------- effects sheet ---------- */
+function fx(){sheet(`<h3>Hiệu ứng & Equalizer</h3><div class="sw"><b>Tốc độ</b><span id="rv" style="margin-left:auto">${cfg.rate.toFixed(2)}x</span></div><input type="range" min=".5" max="2" step=".05" value="${cfg.rate}" oninput="cfg.rate=+this.value;$('#rv').textContent=cfg.rate.toFixed(2)+'x';applyFx()">
+<label class="sw"><input type="checkbox" ${cfg.pitch?'checked':''} onchange="cfg.pitch=this.checked;applyFx()"> Giữ nguyên cao độ (tắt = kiểu nightcore)</label>
+${cfg.stable?'<p class="mu">Chế độ nghe nền ổn định đang bật: EQ, preamp và reverb bị tắt (tốc độ và cao độ vẫn dùng được).</p>':`<div class="chips">${Object.keys(PRE).map(k=>`<button onclick="cfg.eq=[...PRE.${k}];applyFx();fx()">${k}</button>`).join('')}<button onclick="cfg.rate=1;cfg.pre=0;cfg.rev=0;cfg.eq=Array(10).fill(0);applyFx();fx()">Reset</button></div>
+<div class="eq">${FL.map((l,i)=>`<div><span>${cfg.eq[i]}</span><input type="range" min="-12" max="12" step=".5" value="${cfg.eq[i]}" oninput="cfg.eq[${i}]=+this.value;this.previousElementSibling.textContent=this.value;applyFx()"><small>${l}</small></div>`).join('')}</div>
+<div class="sw"><b>Preamp</b><span id="pv" style="margin-left:auto">${cfg.pre} dB</span></div><input type="range" min="-12" max="12" step=".5" value="${cfg.pre}" oninput="cfg.pre=+this.value;$('#pv').textContent=cfg.pre+' dB';applyFx()">
+<div class="sw"><b>Vang (Reverb)</b></div><input type="range" min="0" max="1" step=".05" value="${cfg.rev}" oninput="cfg.rev=+this.value;applyFx()">`}<button class="big" onclick="stab()">${cfg.stable?'Tắt':'Bật'} chế độ nghe nền ổn định</button>`)}
+function stab(){if(!confirm((cfg.stable?'Tắt':'Bật')+' chế độ nghe nền ổn định? App sẽ tải lại và nhạc đang phát sẽ dừng.'))return;cfg.stable=!cfg.stable;SV('cfg',cfg);location.reload()}
+/* ---------- library ---------- */
+function rows(){const v=VLF();return v.length?v.map(id=>{const t=byId(id);return`<div class="row ${cur&&cur.id===id?'pl':''}" onclick="playIn('${id}')">${cover(t)}<div class="tt"><b>${esc(t.title)}</b><small>${esc(t.artist)} · ${fmt(t.dur)} · ▶ ${t.plays||0}</small></div><button class="ib" style="background:none" onclick="event.stopPropagation();menu('${id}')">•••</button></div>`}).join(''):'<p class="mu" style="text-align:center;margin-top:40px">Trống. Vào tab Import để thêm nhạc.</p>'}
+function ids(d){if(d.k==='fav')return T.filter(t=>t.fav).map(t=>t.id);if(d.k==='sm')return d.id==='recent'?T.filter(t=>t.last).sort((a,b)=>b.last-a.last).slice(0,50).map(t=>t.id):T.filter(t=>t.plays).sort((a,b)=>b.plays-a.plays).slice(0,50).map(t=>t.id);const l=L[d.k].find(x=>x.id===d.id);return l?l.ids.filter(i=>byId(i)):[]}
+function vTracks(){VLF=()=>{let a=T.filter(t=>!q||(t.title+t.artist).toLowerCase().includes(q.toLowerCase()));const S={date:(x,y)=>y.added-x.added,name:(x,y)=>x.title.localeCompare(y.title),dur:(x,y)=>y.dur-x.dur,most:(x,y)=>(y.plays||0)-(x.plays||0),recent:(x,y)=>(y.last||0)-(x.last||0)};return a.sort(S[sort]).map(t=>t.id)};
+return`<div class="bar"><button class="big" style="margin:0" onclick="shufAll()">🔀 Shuffle</button><select class="in" style="margin:0" onchange="sort=this.value;render()">${[['date','Ngày'],['name','Tên'],['dur','Thời lượng'],['most','Nghe nhiều'],['recent','Mới nghe']].map(o=>`<option value="${o[0]}" ${sort===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></div><input class="in" placeholder="🔍 Tìm bài hát" value="${esc(q)}" oninput="q=this.value;$('#lst').innerHTML=rows()"><div id="lst">${rows()}</div>`}
+const dur=a=>fmt(a.reduce((s,i)=>s+(byId(i)?.dur||0),0));
+function lrow(ic,name,n,d,on){return`<div class="row" onclick="${on}"><div class="cv" style="background:var(--card);border:1px solid var(--ln)">${ic}</div><div class="tt"><b>${esc(name)}</b><small>${n} bài · ${d}</small></div><span class="mu">›</span></div>`}
+function vPl(){const seg=`<div class="seg">${[['pl','Playlist'],['smart','Smart'],['stat','Statistics']].map(s=>`<button class="${sub===s[0]?'on':''}" onclick="sub='${s[0]}';render()">${s[1]}</button>`).join('')}</div>`;
+if(sub==='smart')return seg+['recent','most'].map(k=>{const a=ids({k:'sm',id:k});return lrow(k==='recent'?'🕑':'🔥',k==='recent'?'Recently Played':'Most Listened',a.length,dur(a),`openL('sm','${k}','${k==='recent'?'Recently Played':'Most Listened'}')`)}).join('');
+if(sub==='stat'){const tp=T.reduce((s,t)=>s+(t.plays||0),0);return seg+`<div class="st"><div><small>Bài hát</small><b>${T.length}</b></div><div><small>Lượt nghe</small><b>${tp}</b></div><div><small>Tổng thời lượng</small><b>${dur(T.map(t=>t.id))}</b></div><div><small>Yêu thích</small><b>${T.filter(t=>t.fav).length}</b></div><div><small>Playlist</small><b>${L.pl.length}</b></div><div><small>Album</small><b>${L.al.length}</b></div></div>`}
+const f=ids({k:'fav'});return seg+lrow('⭐','Favorite Tracks',f.length,dur(f),`openL('fav','','Favorite Tracks')`)+`<p class="mu" style="margin:16px 0 0;font-size:13px">MY PLAYLISTS</p>`+L.pl.map(p=>{const a=ids({k:'pl',id:p.id});return lrow('♪',p.name,a.length,dur(a),`openL('pl','${p.id}','${esc(p.name)}')`)}).join('')}
+function vAl(){return L.al.length?L.al.map(p=>{const a=ids({k:'al',id:p.id});return lrow('▣',p.name,a.length,dur(a),`openL('al','${p.id}','${esc(p.name)}')`)}).join(''):'<p class="mu" style="text-align:center;margin-top:40px">Chưa có album. Nhấn ＋ để tạo.</p>'}
+function openL(k,id,name){det={k,id,name};render()}
+function vDet(){VLF=()=>ids(det);const own=det.k==='pl'||det.k==='al';return`<div class="bar"><button class="big" style="margin:0" onclick="cfg.shuf=false;SV('cfg',cfg);const l=VLF();l.length&&play(l[0],l)">▶ Phát</button><button class="big" style="margin:0" onclick="shufAll()">🔀 Ngẫu nhiên</button><button class="ib" onclick="loopc()">🔁</button></div>${own?`<div class="bar"><button class="big" onclick="renameL()">✏️ Đổi tên</button><button class="big" onclick="delL()">🗑 Xoá</button></div>`:''}<div id="lst">${rows()}</div>`}
+function vImp(){const it=(ic,t,s,on)=>`<div class="row" onclick="${on}"><div class="cv" style="background:var(--card);color:var(--ac)">${ic}</div><div class="tt"><b>${t}</b><small>${s}</small></div><span class="mu">›</span></div>`;
+return it('📂','Files','Chọn nhiều file nhạc từ điện thoại',"$('#fi').click()")+it('🗂','Thư mục','Import cả thư mục',"$('#fd').click()")+it('🔗','Từ URL','Link trực tiếp tới file mp3/m4a','impUrl()')+it('☁️','Google Drive / Dropbox / OneDrive / iCloud','Mở qua Files rồi chọn nguồn đã đăng nhập',"toast('Trong cửa sổ Files, chọn nguồn ở thanh Duyệt');$('#fi').click()")+it('🎵','Apple Music','Nhạc DRM không import được, dùng file đã mua','toast("Apple Music có DRM nên không thể import")')}
+function vSet(){return`<div class="row" onclick="fx()"><div class="cv" style="background:var(--card);color:var(--ac)">🎛</div><div class="tt"><b>Equalizer & Hiệu ứng</b></div><span class="mu">›</span></div><div class="row" onclick="stab()"><div class="cv" style="background:var(--card);color:var(--ac)">🔋</div><div class="tt"><b>Chế độ nghe nền ổn định</b><small>${cfg.stable?'Đang bật':'Đang tắt'} · tắt EQ/reverb, nhạc chạy nền chắc hơn</small></div><span class="mu">›</span></div><div class="row" onclick="themeSh()"><div class="cv" style="background:var(--card);color:var(--ac)">🎨</div><div class="tt"><b>Theme</b></div><span class="mu">›</span></div><div class="row" onclick="if(confirm('Xoá TOÀN BỘ nhạc và danh sách?'))wipe()"><div class="cv" style="background:var(--card)">🗑</div><div class="tt"><b>Xoá toàn bộ dữ liệu</b></div></div>`}
+function themeSh(){sheet(`<h3>Theme</h3><div class="chips">${[['dark','Tối'],['light','Sáng'],['auto','Tự động']].map(x=>`<button class="${cfg.theme===x[0]?'on':''}" style="${cfg.theme===x[0]?'background:var(--ac);color:#000':''}" onclick="cfg.theme='${x[0]}';theme();themeSh()">${x[1]}</button>`).join('')}</div><b>Màu chủ đạo</b><div class="dots">${['#22c55e','#3b82f6','#ec4899','#f97316','#a855f7','#eab308','#ef4444'].map(c=>`<i style="background:${c}" onclick="cfg.ac='${c}';theme()"></i>`).join('')}</div><input type="color" value="${cfg.ac}" onchange="cfg.ac=this.value;theme()">`)}
+function render(){$$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));$('#ttl').textContent=det?det.name:{tracks:'Tracks',pl:'Playlist',al:'Album',imp:'Import',set:'Settings'}[tab];$('#back').style.visibility=det?'visible':'hidden';
+$('#act').style.visibility=!det&&(tab==='pl'&&sub==='pl'||tab==='al'||tab==='imp')?'visible':'hidden';
+$('#main').innerHTML=det?vDet():{tracks:vTracks,pl:vPl,al:vAl,imp:vImp,set:vSet}[tab]()}
+function go(t){tab=t;det=null;render()}
+function headAct(){if(tab==='imp')$('#fi').click();else newL(tab)}
+function newL(k){const n=prompt(k==='al'?'Tên album mới:':'Tên playlist mới:');if(!n)return;L[k].push({id:uid(),name:n,ids:[]});saveL();render()}
+function renameL(){const l=L[det.k].find(x=>x.id===det.id),n=prompt('Tên mới:',l.name);if(n){l.name=n;det.name=n;saveL();render()}}
+function delL(){if(confirm('Xoá danh sách này? (nhạc vẫn được giữ)')){L[det.k]=L[det.k].filter(x=>x.id!==det.id);saveL();det=null;render()}}
+/* ---------- track menu ---------- */
+function menu(id){const t=byId(id),own=det&&(det.k==='pl'||det.k==='al');const b=(f,l)=>`<div class="row" onclick="closeSh();${f}">${l}</div>`;
+sheet(`<h3>${esc(t.title)}</h3>`+b(`qNext('${id}')`,'⏭ Phát tiếp theo')+b(`qAdd('${id}')`,'➕ Thêm vào hàng đợi')+b(`addTo('pl','${id}')`,'☰ Thêm vào playlist')+b(`addTo('al','${id}')`,'▣ Thêm vào album')+b(`byId('${id}').fav=!byId('${id}').fav;saveMeta(byId('${id}'));ui()`,t.fav?'♥ Bỏ yêu thích':'♡ Yêu thích')+b(`editT('${id}')`,'✏️ Sửa thông tin')+b(`lyrSheet('${id}')`,'💬 Lời bài hát')+(own?b(`rmFrom('${id}')`,'➖ Xoá khỏi danh sách này'):'')+b(`delT('${id}')`,'🗑 Xoá bài hát'))}
+function qNext(id){Q=Q.filter(x=>x!==id);qi=cur?Q.indexOf(cur.id):-1;Q.splice(qi+1,0,id);toast('Sẽ phát tiếp theo')}
+function qAdd(id){if(!Q.includes(id))Q.push(id);toast('Đã thêm vào hàng đợi')}
+function addTo(k,id){const a=L[k];if(!a.length){newL(k);return}sheet(`<h3>Chọn ${k==='al'?'album':'playlist'}</h3>`+a.map(p=>`<div class="row" onclick="addIn('${k}','${p.id}','${id}')"><div class="tt"><b>${esc(p.name)}</b></div></div>`).join('')+`<button class="big" onclick="closeSh();newL('${k}')">＋ Tạo mới</button>`)}
+function addIn(k,pid,id){const p=L[k].find(x=>x.id===pid);if(!p.ids.includes(id))p.ids.push(id);saveL();closeSh();toast('Đã thêm vào '+p.name);render()}
+function rmFrom(id){const p=L[det.k].find(x=>x.id===det.id);p.ids=p.ids.filter(x=>x!==id);saveL();render()}
+function editT(id){const t=byId(id);sheet(`<h3>Sửa thông tin</h3><input class="in" id="et" value="${esc(t.title)}"><input class="in" id="ea" value="${esc(t.artist)}"><button class="big" onclick="const t=byId('${id}');t.title=$('#et').value||t.title;t.artist=$('#ea').value||'Unknown Artist';saveMeta(t);closeSh();render();ui()">Lưu</button>`)}
+async function delT(id){if(!confirm('Xoá bài này?'))return;if(cur&&cur.id===id){au.pause();au.removeAttribute('src');cur=null;ui();npc()}Q=Q.filter(x=>x!==id);L.pl.concat(L.al).forEach(p=>p.ids=p.ids.filter(x=>x!==id));saveL();await R('meta','readwrite',s=>s.delete(id));await R('blob','readwrite',s=>s.delete(id));T=T.filter(t=>t.id!==id);render()}
+async function wipe(){au.pause();cur=null;await R('meta','readwrite',s=>s.clear());await R('blob','readwrite',s=>s.clear());T=[];L={pl:[],al:[]};saveL();Q=[];ui();render()}
+/* ---------- import ---------- */
+const getDur=f=>new Promise(r=>{const a=new Audio(),u=URL.createObjectURL(f);const d=x=>{URL.revokeObjectURL(u);r(x)};a.preload='metadata';a.onloadedmetadata=()=>d(a.duration||0);a.onerror=()=>d(0);setTimeout(()=>d(0),5000);a.src=u});
+async function addFiles(fl){let n=0;toast('Đang import…');for(const f of fl){if(!(f.type.startsWith('audio')||/\.(mp3|m4a|aac|wav|flac|ogg|opus|aiff?)$/i.test(f.name)))continue;const id=uid(),m={id,title:f.name.replace(/\.[^.]+$/,''),artist:'Unknown Artist',dur:await getDur(f),added:Date.now(),plays:0,fav:false,lrc:''};await R('blob','readwrite',s=>s.put(f,id));await R('meta','readwrite',s=>s.put(m));T.push(m);n++}toast('Đã import '+n+' bài');render()}
+async function impUrl(){const u=prompt('Dán link file nhạc:');if(!u)return;try{const b=await(await fetch(u)).blob();await addFiles([new File([b],decodeURIComponent(u.split('/').pop().split('?')[0])||'track.mp3',{type:b.type||'audio/mpeg'})])}catch{toast('Không tải được (server chặn CORS?)')}}
+/* ---------- init ---------- */
+(async()=>{await new Promise(r=>{const o=indexedDB.open('mp',1);o.onupgradeneeded=()=>{o.result.createObjectStore('meta',{keyPath:'id'});o.result.createObjectStore('blob')};o.onsuccess=()=>{db=o.result;r()}});T=await R('meta','readonly',s=>s.getAll());theme();render();
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js')})();
+</script></body></html>
